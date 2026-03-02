@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sak Earn | Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <i class="fas fa-user-shield" style="color: white;"></i>
+            </div>
+            <h1 style="margin-bottom: 8px;">Admin Login</h1>
+            <p style="color: var(--text-muted); margin-bottom: 32px;">Welcome back, please enter admin credentials</p>
+
+            <form id="admin-login-form">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-muted);">Admin
+                        Email</label>
+                    <input type="email" id="email" class="input-main" placeholder="admin@gmail.com" required>
+                </div>
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-muted);">Access
+                        Token</label>
+                    <input type="password" id="password" class="input-main" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; justify-content: center; padding: 16px;">
+                    Access Dashboard <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <p id="error-msg"
+                style="color: var(--danger); font-size: 14px; margin-top: 16px; text-align: center; display: none;">
+                Invalid credentials. Please try again.
+            </p>
+        </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+    <script>
+        // Inline check for login submission
+        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+
+            if (email === 'admin@gmail.com' && pass === '123456') {
+                localStorage.setItem('adminLoggedIn', 'true');
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

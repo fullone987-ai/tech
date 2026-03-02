@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sak Earn - Smart Task Earning</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-glow: rgba(0, 123, 255, 0.5);
+            --bg-dark: #0a0e17;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1a1f3a, #0a0e17);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            padding: 20px;
+            padding-top: 70px;
+            /* Space for Top Ad */
+            padding-bottom: 140px;
+            /* Space for Bottom Ad + Bottom Nav */
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Inputs */
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .input-main {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px 16px 16px 50px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-main:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 24px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(10, 14, 23, 0.9);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid var(--glass-border);
+            display: none;
+            /* Shown after login */
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            padding: 0 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 10px;
+            text-decoration: none;
+            gap: 5px;
+            transition: var(--transition);
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        .fab-btn {
+            width: 55px;
+            height: 55px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 0 20px var(--primary-glow);
+            border: none;
+            margin-top: -35px;
+            transition: var(--transition);
+        }
+
+        /* Auth Pages */
+        #auth-container {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .auth-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        .page-view {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Statuses */
+        .status-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-approved {
+            background: rgba(40, 167, 69, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 18px;
+            height: 18px;
+        }
+
+        /* AdMob Banner Styling (Top) */
+        .ad-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #555;
+            z-index: 1001;
+            /* Above everything */
+            border-bottom: 1px solid var(--glass-border);
+            overflow: hidden;
+        }
+
+        /* AdMob Banner Styling (Bottom) */
+        .ad-banner-bottom {
+            position: fixed;
+            bottom: 80px;
+            /* Above Bottom Nav */
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #555;
+            z-index: 999;
+            border-top: 1px solid var(--glass-border);
+            overflow: hidden;
+        }
+
+        .ad-unit-ref-banner-bottom {
+            display: none;
+            content: "Unit ID: ca-app-pub-3594236080427161/3120496350";
+        }
+
+        /* App Open Ad Overlay */
+        .app-open-ad {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 40px;
+        }
+
+        .ad-unit-ref {
+            display: none;
+            content: "Unit ID: ca-app-pub-3594236080427161/4502092294";
+        }
+
+        /* Interstitial Ad Styling */
+        .interstitial-ad {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .interstitial-content {
+            background: #1a1f3a;
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .interstitial-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            /* Shown after delay */
+        }
+
+        /* Global Task Timer */
+        .global-timer-overlay {
+            position: fixed;
+            top: 60px;
+            /* Below top ad */
+            left: 20px;
+            right: 20px;
+            z-index: 1002;
+            display: none;
+            animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .timer-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px var(--primary-glow);
+        }
+
+        .timer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .timer-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .timer-display {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-progress-ring {
+            width: 45px;
+            height: 45px;
+            position: relative;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Global Task Timer Overlay -->
+    <div id="global-timer" class="global-timer-overlay">
+        <div class="timer-card">
+            <div class="timer-info">
+                <span class="timer-label" id="global-timer-title">Task in Progress</span>
+                <span class="timer-display" id="global-timer-val">00:00</span>
+            </div>
+            <div class="timer-progress-ring">
+                <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: var(--primary);"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="content" class="container">
+        <!-- Auth View initially -->
+        <div id="auth-root" class="page-view"></div>
+        <!-- App View -->
+        <div id="app-root" class="page-view" style="display:none;"></div>
+    </div>
+
+    <!-- Google AdSense SDK -->
+    <!-- [IMPORTANT] Publisher ID updated: ca-pub-3594236080427161 -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3594236080427161" crossorigin="anonymous"></script>
+
+    <div id="content" class="container">
+        <!-- Auth View initially -->
+        <div id="auth-root" class="page-view"></div>
+        <!-- App View -->
+        <div id="app-root" class="page-view" style="display:none;"></div>
+    </div>
+
+    <!-- AdSense Banner Container (Top) -->
+    <div id="admob-banner" class="ad-banner" style="display: none;">
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:320px;height:50px"
+             data-ad-client="ca-pub-3594236080427161"
+             data-ad-slot="TOP_BANNER_SLOT_ID"></ins>
+        <script>
+             (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+    </div>
+
+    <!-- AdSense Banner Container (Bottom) -->
+    <div id="admob-banner-bottom" class="ad-banner-bottom" style="display: none;">
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:320px;height:50px"
+             data-ad-client="ca-pub-3594236080427161"
+             data-ad-slot="BOTTOM_BANNER_SLOT_ID"></ins>
+        <script>
+             (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+    </div>
+
+    <!-- AdSense Overlay Ad (Simulated App Open) -->
+    <div id="app-open-ad" class="app-open-ad" style="display: none;">
+        <div class="auth-logo" style="margin-bottom: 30px;"><i class="fas fa-bolt"></i></div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 15px;">Smart Task Earning</h2>
+        <div class="glass-card" style="width: 100%; border-color: var(--primary); padding: 30px;">
+            <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 10px;">WELCOME AD</div>
+            <!-- AdSense Responsive Ad -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-3594236080427161"
+                 data-ad-slot="WELCOME_AD_SLOT_ID"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+            <button class="btn-primary" style="margin-top: 20px;" onclick="App.closeOpenAd()">Continue to App <i
+                    class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- AdSense Interstitial (Anchor/Vignette simulated) -->
+    <div id="interstitial-ad" class="interstitial-ad">
+        <div class="interstitial-content">
+            <button id="interstitial-close" class="interstitial-close" onclick="App.closeInterstitial()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="auth-logo" style="width: 60px; height: 60px; font-size: 30px; margin-bottom: 20px;"><i
+                    class="fas fa-ad"></i></div>
+            <h3 style="margin-bottom: 15px;">Support Sak Earn</h3>
+            <div class="glass-pill" style="margin-bottom: 20px; border-color: var(--primary);">ADS LOADING</div>
+            <!-- AdSense Interstitial Unit -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-3594236080427161"
+                 data-ad-slot="INTERSTITIAL_SLOT_ID"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+            <p class="muted" style="font-size: 13px; line-height: 1.6; margin-top: 20px; margin-bottom: 25px;">
+                Ads help keep Sak Earn free! You can close this after the timer.
+            </p>
+            <div id="interstitial-timer" style="font-weight: 700; color: var(--primary); font-size: 14px;">Closing in
+                5s...</div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="main-nav">
+        <div class="nav-item active" onclick="App.navigate('home')"><i class="fas fa-home"></i><span>Home</span></div>
+        <div class="nav-item" onclick="App.navigate('tasks')"><i class="fas fa-clipboard-list"></i><span>Tasks</span>
+        </div>
+        <div class="fab-btn"><i class="fas fa-plus"></i></div>
+        <div class="nav-item" onclick="App.navigate('withdraw')"><i class="fas fa-wallet"></i><span>Wallet</span></div>
+        <div class="nav-item" onclick="App.navigate('profile')"><i class="fas fa-user"></i><span>Profile</span></div>
+    </nav>
+
+    <script>
+        const Settings = {
+            KEY: 'SAK_EARN_SETTINGS',
+            DEFAULT: {
+                rewardPerTask: { level1: 0.05, level2: 0.08, level3: 0.12, level4: 0.20, level5: 0.35 },
+                withdrawMin: { level1: 7, level2: 10, level3: 15, level4: 20, level5: 30 },
+                tasks: [
+                    { id: 1, t: 'Watch Video Ad #1', r: 0.50, duration: 30, i: 'fa-play', c: 'var(--primary)', link: 'https://' },
+                    { id: 2, t: 'Complete Survey', r: 1.00, duration: 60, i: 'fa-file-lines', c: 'var(--success)', link: 'https://' },
+                    { id: 3, t: 'Follow on YouTube', r: 0.25, duration: 15, i: 'fa-youtube', c: '#ff0000', link: 'https://' }
+                ],
+                paymentMethods: ['EasyPaisa', 'JazzCash', 'Bank Transfer', 'Direct']
+            },
+            get() {
+                const data = localStorage.getItem(this.KEY);
+                if (!data) return this.DEFAULT;
+                const parsed = JSON.parse(data);
+                return { ...this.DEFAULT, ...parsed }; // Merge to ensure all fields exist
+            },
+            save(data) { localStorage.setItem(this.KEY, JSON.stringify(data)); }
+        };
+
+        // Initialize settings if they don't exist
+        if (!localStorage.getItem(Settings.KEY)) Settings.save(Settings.DEFAULT);
+
+        const Storage = {
+            USERS_KEY: 'SAK_EARN_USERS',
+            SESSION_KEY: 'SAK_EARN_SESSION',
+
+            getUsers() {
+                const data = localStorage.getItem(this.USERS_KEY);
+                return data ? JSON.parse(data) : [];
+            },
+
+            saveUser(user) {
+                const users = this.getUsers();
+                const index = users.findIndex(u => u.email === user.email);
+                if (index > -1) {
+                    users[index] = user;
+                } else {
+                    users.push(user);
+                }
+                localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+            },
+
+            getUser(email) {
+                return this.getUsers().find(u => u.email === email);
+            },
+
+            setSession(email) {
+                localStorage.setItem(this.SESSION_KEY, email);
+            },
+
+            getSession() {
+                return localStorage.getItem(this.SESSION_KEY);
+            },
+
+            clearSession() {
+                if (App.taskInterval) clearInterval(App.taskInterval);
+                localStorage.removeItem(this.SESSION_KEY);
+            }
+        };
+
+        const App = {
+            user: null,
+            view: 'login',
+
+            init() {
+                // Show App Open Ad on startup
+                this.showOpenAd();
+
+                const sessionEmail = Storage.getSession();
+                if (sessionEmail) {
+                    this.user = Storage.getUser(sessionEmail);
+                    if (this.user) {
+                        // Admin Security Check: Blocked User
+                        if (this.user.status === 'Blocked') {
+                            alert('Your account has been blocked by the Administrator. Please contact support.');
+                            Storage.clearSession();
+                            this.renderLogin();
+                            return;
+                        }
+                        this.checkReset();
+                        this.showDashboard();
+                        return;
+                    } else {
+                        // Session exists but user data missing - clear session
+                        Storage.clearSession();
+                    }
+                }
+                this.renderLogin();
+            },
+
+            checkReset() {
+                const now = Date.now();
+                const today = new Date().toDateString();
+
+                // 1. Reset Daily Tasks & Earnings
+                if (this.user.lastReset !== today) {
+                    this.user.completedTasks = [];
+                    this.user.daily = 0;
+                    this.user.lastReset = today;
+                }
+
+                // 2. Weekly History Cleanup (Keep Withdrawals, Prune 7-day old Tasks)
+                const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+                this.user.history = this.user.history.filter(item => {
+                    // Always keep withdrawals
+                    if (item.type === 'Withdraw') return true;
+
+                    // Keep tasks only if younger than 7 days
+                    if (item.timestamp) {
+                        return (now - item.timestamp) < SEVEN_DAYS_MS;
+                    }
+
+                    // Fallback for legacy items without timestamp
+                    return true;
+                });
+
+                Storage.saveUser(this.user);
+            },
+
+            renderLogin() {
+                document.getElementById('auth-root').style.display = 'block';
+                document.getElementById('app-root').style.display = 'none';
+                document.getElementById('main-nav').style.display = 'none';
+                document.getElementById('admob-banner').style.display = 'none'; // Hide Top Ad
+                document.getElementById('admob-banner-bottom').style.display = 'none'; // Hide Bottom Ad
+                document.body.style.paddingTop = '0';
+                document.body.style.paddingBottom = '20px';
+
+                document.getElementById('auth-root').innerHTML = `
+                    <div id="auth-container">
+                        <div class="auth-logo"><i class="fas fa-bolt"></i></div>
+                        <h1 style="margin-bottom: 10px;">Welcome Back</h1>
+                        <p class="muted" style="margin-bottom: 40px;">Enter details to access your dashboard</p>
+                        
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" class="input-main" placeholder="Email Address">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" class="input-main" placeholder="Password (min. 6 chars)">
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; font-size: 14px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" checked> Remember Me
+                            </label>
+                            <a href="#" style="color: var(--primary); text-decoration: none;">Forgot Password?</a>
+                        </div>
+
+                        <button class="btn-primary" onclick="App.handleLogin()">Log In <i class="fas fa-arrow-right"></i></button>
+
+                        <div style="margin: 30px 0; display: flex; align-items: center; gap: 15px;">
+                            <div style="flex: 1; height: 1px; background: var(--glass-border);"></div>
+                            <span class="muted">OR CONTINUE WITH</span>
+                            <div style="flex: 1; height: 1px; background: var(--glass-border);"></div>
+                        </div>
+
+                        <div style="display: flex; gap: 15px; margin-bottom: 40px;">
+                            <button class="glass-card" style="flex: 1; padding: 12px; border-radius: 12px;"><i class="fab fa-google"></i> Google</button>
+                            <button class="glass-card" style="flex: 1; padding: 12px; border-radius: 12px;"><i class="fab fa-github"></i> GitHub</button>
+                        </div>
+
+                        <p class="muted">Don't have an account? <a href="#" style="color: var(--primary); text-decoration: none;" onclick="App.renderSignup()">Create Account</a></p>
+                    </div>
+                `;
+            },
+
+            renderSignup() {
+                document.getElementById('admob-banner').style.display = 'none'; // Hide Top Ad
+                document.getElementById('admob-banner-bottom').style.display = 'none'; // Hide Bottom Ad
+                document.getElementById('auth-root').innerHTML = `
+                    <div id="auth-container">
+                        <div class="auth-logo"><i class="fas fa-user-plus"></i></div>
+                        <h1 style="margin-bottom: 10px;">Create Account</h1>
+                        <p class="muted" style="margin-bottom: 40px;">Join our community of earners</p>
+                        
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="username" class="input-main" placeholder="Full Name">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" class="input-main" placeholder="Email Address">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" class="input-main" placeholder="Password (min. 6 chars)">
+                        </div>
+
+                        <button class="btn-primary" onclick="App.handleSignup()">Sign Up <i class="fas fa-check"></i></button>
+
+                        <p class="muted" style="margin-top: 30px;">By signing up, you agree to our <a href="#" style="color: var(--primary);">Terms</a></p>
+                        <p class="muted" style="margin-top: 20px;">Already have an account? <a href="#" style="color: var(--primary); text-decoration: none;" onclick="App.renderLogin()">Login Here</a></p>
+                    </div>
+                `;
+            },
+
+            handleLogin() {
+                const email = document.getElementById('email').value.trim().toLowerCase();
+                const pass = document.getElementById('password').value;
+
+                if (!email || pass.length < 6) {
+                    alert('Invalid credentials! Password must be at least 6 characters.');
+                    return;
+                }
+
+                const user = Storage.getUser(email);
+                if (!user || user.password !== pass) {
+                    alert('Invalid email or password!');
+                    return;
+                }
+
+                if (user.status === 'Blocked') {
+                    alert('This account has been suspended by administration.');
+                    return;
+                }
+
+                this.user = user;
+                Storage.setSession(email);
+                this.showDashboard();
+            },
+
+            handleSignup() {
+                const name = document.getElementById('username').value.trim();
+                const email = document.getElementById('email').value.trim().toLowerCase();
+                const pass = document.getElementById('password').value;
+
+                if (!name || !email || pass.length < 6) { alert('Fill all fields correctly!'); return; }
+
+                if (Storage.getUser(email)) {
+                    alert('This email is already registered! Please login.');
+                    this.renderLogin();
+                    return;
+                }
+
+                this.user = {
+                    name,
+                    email,
+                    password: pass,
+                    level: 1,
+                    balance: 0.00,
+                    daily: 0.00,
+                    pending: 0.00,
+                    joined: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                    history: [],
+                    completedTasks: [],
+                    lastReset: new Date().toDateString()
+                };
+
+                Storage.saveUser(this.user);
+                Storage.setSession(email);
+                this.showDashboard();
+            },
+
+            handleWithdraw() {
+                const amountInput = document.getElementById('withdraw-amount');
+                const methodInput = document.getElementById('withdraw-method');
+                const detailsInput = document.getElementById('withdraw-details');
+                const amount = parseFloat(amountInput.value);
+
+                if (isNaN(amount) || amount <= 0 || !detailsInput.value) {
+                    alert('Please enter a valid amount and wallet details.');
+                    return;
+                }
+
+                if (amount > this.user.balance) {
+                    alert('Insufficient balance.');
+                    return;
+                }
+
+                const config = Settings.get();
+                const minLimit = config.withdrawMin[`level${this.user.level}`] || 7;
+
+                if (amount < minLimit) {
+                    alert(`Minimum withdrawal for your level is $${minLimit.toFixed(2)}`);
+                    return;
+                }
+
+                this.user.balance -= amount;
+                this.user.pending += amount;
+                this.user.history.unshift({
+                    type: 'Withdraw',
+                    title: 'Withdrawal Requested',
+                    val: -amount,
+                    method: methodInput.value,
+                    details: detailsInput.value, // Added details for Admin Review
+                    status: 'Pending',
+                    date: new Date().toLocaleString(),
+                    timestamp: Date.now()
+                });
+
+                Storage.saveUser(this.user);
+                alert('Withdrawal request submitted!');
+                this.navigate('withdraw');
+            },
+
+            showDashboard() {
+                document.getElementById('auth-root').style.display = 'none';
+                document.getElementById('app-root').style.display = 'block';
+                document.getElementById('main-nav').style.display = 'flex';
+                document.getElementById('admob-banner').style.display = 'flex'; // Show Top Ad
+                document.getElementById('admob-banner-bottom').style.display = 'flex'; // Show Bottom Ad
+                document.body.style.paddingTop = '50px';
+                document.body.style.paddingBottom = '140px';
+                this.navigate('home');
+
+                // Start Interstitial Timer
+                this.startInterstitialTimer();
+            },
+
+            navigate(page) {
+                const root = document.getElementById('app-root');
+                root.innerHTML = '';
+                this.view = page; // Fixed: Track current view for storage sync
+
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    const text = el.textContent.toLowerCase();
+                    // Handle "Wallet" and "withdraw" mapping
+                    const isActive = text.includes(page) || (page === 'withdraw' && text.includes('wallet'));
+                    el.classList.toggle('active', isActive);
+                });
+
+                switch (page) {
+                    case 'home': this.renderHome(root); break;
+                    case 'tasks': this.renderTasks(root); break;
+                    case 'withdraw': this.renderWallet(root); break;
+                    case 'profile': this.renderProfile(root); break;
+                }
+            },
+
+            renderHome(target) {
+                target.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <img src="https://ui-avatars.com/api/?name=${this.user.name}&background=007bff&color=fff" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--primary);">
+                            <div>
+                                <div class="muted" style="font-size: 11px;">Hi, ${this.user.name}!</div>
+                                <div style="font-weight: 700;">Starter Member</div>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 10px; border-radius: 12px;"><i class="fa fa-bell"></i></div>
+                    </div>
+
+                    ${localStorage.getItem('SAK_EARN_ANNOUNCEMENT') ? `
+                        <div class="glass-card" style="margin-bottom: 25px; border-color: var(--primary); background: rgba(59, 130, 246, 0.05);">
+                            <div style="display: flex; gap: 15px; align-items: center;">
+                                <i class="fas fa-bullhorn" style="color: var(--primary); font-size: 20px;"></i>
+                                <div style="font-size: 13px; line-height: 1.4;">${localStorage.getItem('SAK_EARN_ANNOUNCEMENT')}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="glass-card" style="margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                             <div class="muted">Level 1 Progress</div>
+                             <div class="glass-pill">4 months left</div>
+                        </div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden;">
+                            <div style="width: 25%; height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary-glow);"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="margin-bottom: 25px; padding: 25px;">
+                        <span class="muted">Total Earnings</span>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 5px;">
+                            <div style="font-size: 2.5rem; font-weight: 800;">$${this.user.balance.toFixed(2)}</div>
+                            <div style="color: var(--success); font-weight: 600;">+12%</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+                        <div class="glass-card">
+                            <i class="fa fa-chart-line" style="color: var(--primary); margin-bottom: 8px;"></i>
+                            <div class="muted">Daily</div>
+                            <div style="font-size: 1.2rem; font-weight: 700;">$${this.user.daily.toFixed(2)}</div>
+                        </div>
+                        <div class="glass-card">
+                            <i class="fa fa-clock" style="color: var(--warning); margin-bottom: 8px;"></i>
+                            <div class="muted">Pending</div>
+                            <div style="font-size: 1.2rem; font-weight: 700;">$${this.user.pending.toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Quick Tasks</h3>
+                        <span style="color: var(--primary); font-size: 12px; cursor: pointer;" onclick="App.navigate('tasks')">View All</span>
+                    </div>
+
+                    <div class="glass-card" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                         <div style="width: 45px; height: 45px; background: rgba(220,53,69,0.1); color: var(--danger); border-radius: 12px; display: flex; align-items: center; justify-content: center;"><i class="fa fa-play"></i></div>
+                         <div style="flex: 1;">
+                             <div style="font-weight: 600;">Watch Videos</div>
+                             <div class="muted" style="font-size: 11px;">$0.50 per 30s video</div>
+                         </div>
+                         <i class="fa fa-chevron-right muted"></i>
+                    </div>
+                `;
+            },
+
+            renderTasks(target) {
+                const config = Settings.get();
+                const levelTasks = config.tasks;
+
+                target.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                        <i class="fa fa-arrow-left" onclick="App.navigate('home')"></i>
+                        <h2 style="font-size: 1.2rem;">Available Tasks</h2>
+                        <i class="fa fa-question-circle muted"></i>
+                    </div>
+
+
+                    <div style="display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 5px;">
+                        <div class="glass-pill" style="background: var(--primary); border-color: var(--primary);">All</div>
+                        <div class="glass-pill">Video</div>
+                        <div class="glass-pill">Social</div>
+                        <div class="glass-pill">Web</div>
+                    </div>
+
+                    <div style="display: grid; gap: 15px;">
+                        ${levelTasks.map(task => {
+                    const isDone = this.user.completedTasks.includes(task.id);
+                    const reward = config.rewardPerTask[`level${this.user.level}`] || task.r;
+                    return `
+                                <div class="glass-card" style="display: flex; align-items: center; gap: 15px; opacity: ${isDone ? '0.6' : '1'};">
+                                    <div style="width: 50px; height: 50px; border-radius: 50%; background: ${task.c}15; color: ${task.c}; display: flex; align-items: center; justify-content: center; font-size: 20px;"><i class="fa ${task.i}"></i></div>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600;">${task.t}</div>
+                                        <div style="color: var(--success); font-weight: 700;">+$${reward.toFixed(2)}</div>
+                                    </div>
+                                    <button class="btn-primary" id="task-btn-${task.id}" style="width: auto; padding: 10px 18px; border-radius: 12px; ${isDone ? 'background: #555; box-shadow: none; cursor: default;' : ''}" 
+                                        onclick="${isDone ? '' : `App.startTask(${task.id}, ${reward}, '${task.t}', ${task.duration || 30}, '${task.link || ''}')`}">
+                                        ${isDone ? 'Done' : 'Complete'}
+                                    </button>
+                                </div>
+                            `;
+                }).join('')}
+                    </div>
+                `;
+            },
+
+            startTask(id, reward, title, duration, link) {
+                if (this.isTaskRunning) return;
+                this.isTaskRunning = true;
+
+                // Open the task link in a new tab if it exists
+                if (link && link.trim() !== '') {
+                    this.taskWindow = window.open(link, '_blank');
+                    if (!this.taskWindow) {
+                        alert('Please allow popups for this site to complete tasks.');
+                        this.isTaskRunning = false;
+                        return;
+                    }
+                } else {
+                    this.taskWindow = null;
+                }
+
+                const globalTimer = document.getElementById('global-timer');
+                const globalTimerVal = document.getElementById('global-timer-val');
+                const globalTimerTitle = document.getElementById('global-timer-title');
+                const taskBtn = document.getElementById(`task-btn-${id}`);
+
+                globalTimer.style.display = 'block';
+                globalTimerTitle.innerText = title;
+                if (taskBtn) {
+                    taskBtn.innerText = 'Watching...';
+                    taskBtn.style.opacity = '0.5';
+                }
+
+                let timeLeft = duration;
+                globalTimerVal.innerText = this.formatTime(timeLeft);
+
+                this.taskInterval = setInterval(() => {
+                    // Check if task window was closed early
+                    if (this.taskWindow && this.taskWindow.closed) {
+                        clearInterval(this.taskInterval);
+                        this.isTaskRunning = false;
+                        globalTimer.style.display = 'none';
+                        alert('Task Failed! Link closed before duration completed.');
+                        this.navigate('tasks');
+                        return;
+                    }
+
+                    timeLeft--;
+                    globalTimerVal.innerText = this.formatTime(timeLeft);
+
+                    if (timeLeft <= 0) {
+                        clearInterval(this.taskInterval);
+                        this.isTaskRunning = false;
+                        globalTimer.style.display = 'none';
+                        this.completeTask(id, reward, title);
+                    }
+                }, 1000);
+            },
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            },
+
+            completeTask(id, reward, title) {
+                if (this.user.completedTasks.includes(id)) return;
+
+                this.user.balance += reward;
+                this.user.daily += reward;
+                this.user.completedTasks.push(id);
+                this.user.history.unshift({
+                    type: 'Task',
+                    title: title,
+                    val: reward,
+                    status: 'Approved',
+                    timestamp: Date.now()
+                });
+
+                Storage.saveUser(this.user);
+                alert(`Success! $${reward.toFixed(2)} added.`);
+                this.navigate('tasks');
+            },
+
+            renderWallet(target) {
+                target.innerHTML = `
+                    <h2 style="text-align: center; margin-bottom: 30px;">Withdraw Funds</h2>
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <div class="muted">Available</div>
+                        <div style="font-size: 3rem; font-weight: 800; margin-top: 10px;">$${this.user.balance.toFixed(2)}</div>
+                    </div>
+
+                    <div class="glass-card" style="margin-bottom: 30px;">
+                        <div class="muted">Minimum Withdrawal</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-top: 5px;">$${(Settings.get().withdrawMin[`level${this.user.level}`] || 7).toFixed(2)}</div>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fas fa-wallet" style="color: var(--primary);"></i>
+                        <select id="withdraw-method" class="input-main" style="appearance: none; cursor: pointer;">
+                            ${(Settings.get().paymentMethods || []).map(m => `<option value="${m}">${m}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="withdraw-details" class="input-main" placeholder="Wallet Number / Account Name">
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fas fa-dollar-sign"></i>
+                        <input type="number" id="withdraw-amount" class="input-main" placeholder="Enter amount" oninput="if(parseFloat(this.value) > ${this.user.balance}) this.value = ${this.user.balance.toFixed(2)}">
+                        <button class="glass-pill" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--primary); border-color: var(--primary);" onclick="document.getElementById('withdraw-amount').value = ${this.user.balance.toFixed(2)}">MAX</button>
+                    </div>
+
+                    <button class="btn-primary" style="margin-bottom: 30px;" onclick="App.handleWithdraw()">Request Withdraw <i class="fa fa-arrow-right"></i></button>
+
+                    <h3>History</h3>
+                    <div style="margin-top: 15px;">
+                        ${this.user.history.map(h => `
+                            <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-weight: 600;">${h.title}</div>
+                                    <div class="muted" style="font-size: 11px;">Recent Activity</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 700; color: ${h.val > 0 ? 'var(--success)' : 'white'}">${h.val > 0 ? '+' : ''}$${Math.abs(h.val).toFixed(2)}</div>
+                                    <span class="status-badge ${h.status === 'Pending' ? 'status-pending' : 'status-approved'}">${h.status}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            renderProfile(target) {
+                target.innerHTML = `
+                    <div style="text-align: center; margin-top: 20px; margin-bottom: 40px;">
+                        <img src="https://ui-avatars.com/api/?name=${this.user.name}&background=007bff&color=fff" style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--glass-border); margin-bottom: 15px;">
+                        <h2>${this.user.name}</h2>
+                        <div class="muted">${this.user.email}</div>
+                    </div>
+
+                    <div class="glass-card" style="margin-bottom: 25px;">
+                         <div style="display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--glass-border);">
+                            <i class="fa fa-envelope muted"></i>
+                            <div><div class="muted" style="font-size: 10px;">Email</div><div>${this.user.email}</div></div>
+                         </div>
+                         <div style="display: flex; align-items: center; gap: 15px; padding: 15px 0;">
+                            <i class="fa fa-calendar muted"></i>
+                            <div><div class="muted" style="font-size: 10px;">Member Since</div><div>${this.user.joined}</div></div>
+                         </div>
+                    </div>
+
+                    <button class="glass-card" style="width: 100%; border-color: var(--danger); color: var(--danger); font-weight: 600;" onclick="Storage.clearSession(); location.reload();">Log Out</button>
+
+                    <div style="margin-top: 50px; text-align: center; opacity: 0.3;">
+                        <i class="fas fa-shield-alt" style="cursor: pointer; font-size: 20px;" onclick="App.secretAdmin()"></i>
+                    </div>
+                `;
+            },
+
+            showOpenAd() {
+                document.getElementById('app-open-ad').style.display = 'flex';
+                // Automatically close after 5 seconds if not closed by user, 
+                // simulating a high-performance ad display
+                setTimeout(() => this.closeOpenAd(), 5000);
+            },
+
+            closeOpenAd() {
+                const adEl = document.getElementById('app-open-ad');
+                if (adEl.style.display !== 'none') {
+                    adEl.style.opacity = '0';
+                    adEl.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => {
+                        adEl.style.display = 'none';
+                    }, 500);
+                }
+            },
+
+            startInterstitialTimer() {
+                if (this.interstitialTimer) clearInterval(this.interstitialTimer);
+                this.interstitialTimer = setInterval(() => {
+                    this.showInterstitial();
+                }, 20000); // 20 Seconds interval
+            },
+
+            showInterstitial() {
+                const adEl = document.getElementById('interstitial-ad');
+                const closeBtn = document.getElementById('interstitial-close');
+                const timerEl = document.getElementById('interstitial-timer');
+
+                adEl.style.display = 'flex';
+                closeBtn.style.display = 'none';
+
+                let timeLeft = 5;
+                timerEl.innerText = `You can close after ${timeLeft}s...`;
+
+                const countdown = setInterval(() => {
+                    timeLeft--;
+                    timerEl.innerText = `You can close after ${timeLeft}s...`;
+                    if (timeLeft <= 0) {
+                        clearInterval(countdown);
+                        timerEl.innerText = 'Ad completed. You can now close.';
+                        closeBtn.style.display = 'flex';
+                    }
+                }, 1000);
+            },
+
+            closeInterstitial() {
+                document.getElementById('interstitial-ad').style.display = 'none';
+            },
+
+            secretAdmin() {
+                const pass = prompt('Enter Admin Access Code:');
+                if (pass === '2007') {
+                    // Force a fresh login by clearing any previous admin session
+                    localStorage.removeItem('SAK_EARN_ADMIN_LOGGED');
+                    window.location.href = 'Admin/admin.html';
+                } else if (pass !== null) {
+                    alert('Unauthorized Access!');
+                }
+            }
+        };
+
+        window.onload = () => {
+            App.init();
+
+            // Real-time Synchronization Listener
+            window.addEventListener('storage', (e) => {
+                // 1. Sync User Data & Block Status
+                if (e.key === Storage.USERS_KEY) {
+                    const sessionEmail = Storage.getSession();
+                    if (sessionEmail) {
+                        const updatedUser = Storage.getUser(sessionEmail);
+                        if (updatedUser) {
+                            if (updatedUser.status === 'Blocked') {
+                                alert('Your account has been suspended by the administrator.');
+                                Storage.clearSession();
+                                location.reload();
+                                return;
+                            }
+                            App.user = updatedUser;
+                            // Refresh current view if it depends on live user data
+                            if (App.view === 'home' || App.view === 'withdraw' || App.view === 'profile' || App.view === 'tasks') {
+                                App.navigate(App.view);
+                            }
+                        }
+                    }
+                }
+
+                // 2. Sync Global Announcements
+                if (e.key === 'SAK_EARN_ANNOUNCEMENT') {
+                    if (App.view === 'home') App.navigate('home');
+                }
+
+                // 3. Sync Settings (Min Withdraw, Tasks etc)
+                if (e.key === Settings.KEY) {
+                    if (App.user && (App.view === 'tasks' || App.view === 'withdraw' || App.view === 'home')) {
+                        App.navigate(App.view);
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+
+</html>
